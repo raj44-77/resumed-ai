@@ -1,36 +1,19 @@
-﻿[project]
+[project]
 name = "resumed-ai-backend"
 version = "0.1.0"
-description = "Resumed AI — evidence-based ATS resume analyzer and optimizer"
-readme = "../README.md"
+description = "Resumed AI - evidence-based ATS resume analyzer and optimizer"
 requires-python = ">=3.11"
 license = { text = "MIT" }
-authors = [
-    { name = "Kumar Raj", email = "rajkr2240@gmail.com" }
-]
-# ---- Ruff (linting) ----
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py311"
 src = ["app", "tests"]
 [tool.ruff.lint]
-select = [
-    "E",   # pycodestyle errors
-    "F",   # pyflakes
-    "I",   # isort
-    "B",   # flake8-bugbear
-    "UP",  # pyupgrade
-    "C4",  # flake8-comprehensions
-    "SIM", # flake8-simplify
-]
-ignore = [
-    "E501",  # line length — handled by Black
-]
-# ---- Black (formatting) ----
+select = ["E", "F", "I", "B", "UP", "C4", "SIM"]
+ignore = ["E501"]
 [tool.black]
 line-length = 100
-target-version = ["py310"]
-# ---- Pytest ----
+target-version = ["py311"]
 [tool.pytest.ini_options]
 minversion = "8.0"
 testpaths = ["tests"]
