@@ -3,7 +3,7 @@ name = "resumed-ai-backend"
 version = "0.1.0"
 description = "Resumed AI — evidence-based ATS resume analyzer and optimizer"
 readme = "../README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [
     { name = "Kumar Raj", email = "rajkr2240@gmail.com" }
