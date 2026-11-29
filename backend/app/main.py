@@ -19,6 +19,9 @@ under `/api/v1/` in later milestones.
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.core.config import settings
+from app.core.exceptions import register_exception_handlers
+
 app = FastAPI(
     title="Resumed AI",
     description=(
@@ -29,18 +32,17 @@ app = FastAPI(
     version="0.1.0",
 )
 
-# CORS — permissive for local development.
-# Tighten before any public deployment.
+# CORS — configured from RESUMED_AI_CORS_ORIGINS.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5500",
-        "http://127.0.0.1:5500",
-    ],
+    allow_origins=settings.cors_origins_list,
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Register custom domain-exception handlers.
+register_exception_handlers(app)
 
 
 @app.get("/health", tags=["meta"])
