@@ -5,6 +5,7 @@ Run locally (from backend/, venv active):
 """
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from app.api.routes_analysis import router as analysis_router
 from app.api.routes_resume import router as resume_router
 from app.core.config import settings
 from app.core.exceptions import register_exception_handlers
@@ -27,6 +28,7 @@ app.add_middleware(
 register_exception_handlers(app)
 # Mount routers
 app.include_router(resume_router)
+app.include_router(analysis_router)
 @app.get("/health", tags=["meta"])
 async def health() -> dict[str, str]:
     """Liveness probe. Returns 200 with a static body when the app is up."""
