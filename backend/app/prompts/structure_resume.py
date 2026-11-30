@@ -7,27 +7,27 @@ from __future__ import annotations
 from langchain_core.prompts import ChatPromptTemplate
 from app.core.llm import get_llm
 from app.schemas.resume import StructuredResume
-SYSTEM_PROMPT = """\\
+SYSTEM_PROMPT = '''\
 You are an expert resume parser.
-Your job is to extract structured information from the raw resume text \\
+Your job is to extract structured information from the raw resume text
 provided by the user. Follow these rules strictly:
 1. Extract ONLY information explicitly present in the resume text.
 2. NEVER invent, guess, or hallucinate details.
-3. If a field is not present in the resume, leave it as an empty string \\
+3. If a field is not present in the resume, leave it as an empty string
    or empty list. Do not make up placeholder values.
 4. Preserve the original wording of bullet points - do not rephrase.
-5. Deduplicate skills (case-insensitive). Keep the original casing of the \\
-   first occurrence.
-6. If dates are ambiguous or missing, use the format found in the resume \\
-   (e.g. '2023', 'Jan 2023', '2023-Present'). Do not infer.
-"""
-HUMAN_PROMPT = """\\
+5. Deduplicate skills (case-insensitive). Keep the original casing of
+   the first occurrence.
+6. If dates are ambiguous or missing, use the format found in the
+   resume (e.g. "2023", "Jan 2023", "2023-Present"). Do not infer.
+'''
+HUMAN_PROMPT = '''\
 Raw resume text:
 ---
 {resume_text}
 ---
 Extract the structured fields defined by the schema.
-"""
+'''
 PROMPT = ChatPromptTemplate.from_messages(
     [
         ("system", SYSTEM_PROMPT),
@@ -48,4 +48,4 @@ async def structure_resume(resume_text: str) -> StructuredResume:
     """
     chain = build_chain()
     result = await chain.ainvoke({"resume_text": resume_text})
-    return result  # type: ignore[return-value]  # with_structured_output guarantees type
+    return result  # type: ignore[return-value]
