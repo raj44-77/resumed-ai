@@ -1,12 +1,9 @@
 """
-Schemas for the optimization and evidence-validation stages.
-Contains:
-    - OptimizedResume:   the LLM's structured rewrite output
-    - ClaimCheck:        one claim + verdict
-    - EvidenceReport:    the validator's verdict
-    - OptimizeRequest:   the POST /api/v1/optimize body
-    - OptimizeResponse:  the response (optimized + evidence + score)
-    - TemplateSummary:   lightweight template info for the picker
+Schemas for optimization and evidence validation.
+P1-1 changes:
+  - OptimizedResume.projects is now list[ProjectEntry] (not list[str])
+  - OptimizedResume.skills is now dict[str, list[str]] (category -> skills)
+  - New ProjectEntry model
 """
 from __future__ import annotations
 from typing import Literal
@@ -17,35 +14,41 @@ from app.schemas.resume import (
     ExperienceEntry,
 )
 from app.services.scoring import MatchReport
-# ---------------------------------------------------------------------------
-# LLM output models
-# ---------------------------------------------------------------------------
+class ProjectEntry(BaseModel):
+    """A single project with description and achievements."""
+    name: str = Field(default="", description="Project name")
+    description: str = Field(default="", description="1-3 sentence description")
+    tech_stack: list[str] = Field(default_factory=list, description="Technologies used")
+    achievements: list[str] = Field(
+        default_factory=list,
+        description="Quantified outcomes from the original resume",
+    )
 class OptimizedResume(BaseModel):
-    """
-    The LLM's evidence-constrained rewrite of the candidate resume.
-    """
+    """The LLM's evidence-constrained rewrite of the candidate resume."""
     contact: ContactInfo = Field(default_factory=ContactInfo)
     summary: str = Field(default="", description="Rewritten summary")
-    skills: list[str] = Field(default_factory=list)
+    skills: dict[str, list[str]] = Field(
+        default_factory=dict,
+        description="Skills grouped by category",
+    )
     experience: list[ExperienceEntry] = Field(default_factory=list)
     education: list[EducationEntry] = Field(default_factory=list)
     certifications: list[str] = Field(default_factory=list)
-    projects: list[str] = Field(default_factory=list)
+    projects: list[ProjectEntry] = Field(
+        default_factory=list,
+        description="Projects with full descriptions - never drop these",
+    )
     changes_summary: list[str] = Field(
         default_factory=list,
-        description=(
-            "One-line descriptions of what was changed vs. the original."
-        ),
+        description="One-line descriptions of what changed",
     )
 ClaimStatus = Literal["supported", "paraphrased_supported", "unsupported"]
 class ClaimCheck(BaseModel):
-    """One claim extracted from the optimized resume and its verdict."""
-    claim: str = Field(..., description="The claim text")
-    field_path: str = Field(..., description="Where the claim appears")
+    claim: str
+    field_path: str
     status: ClaimStatus
-    evidence: str = Field(default="", description="Quoted supporting evidence")
+    evidence: str = Field(default="")
 class EvidenceReport(BaseModel):
-    """Full verdict from the evidence validator."""
     total_claims: int = Field(..., ge=0)
     supported: int = Field(..., ge=0)
     paraphrased_supported: int = Field(..., ge=0)
@@ -61,48 +64,24 @@ class EvidenceReport(BaseModel):
             for c in self.claims
             if c.status == "unsupported"
         ]
-# ---------------------------------------------------------------------------
-# API request/response models
-# ---------------------------------------------------------------------------
 class OptimizeRequest(BaseModel):
-    """Request body for POST /api/v1/optimize."""
-    resume_id: str = Field(
-        ...,
-        min_length=1,
-        description="ID from POST /api/v1/resumes/upload",
-    )
-    jd_text: str = Field(
-        ...,
-        min_length=20,
-        description="Raw job description text",
-    )
-    template_id: str = Field(
-        default="classic_ats",
-        description="Template ID (see GET /api/v1/templates)",
-    )
+    resume_id: str = Field(..., min_length=1)
+    jd_text: str = Field(..., min_length=20)
+    template_id: str = Field(default="classic_ats")
 class TemplateSummary(BaseModel):
-    """Lightweight template info for the picker."""
     id: str
     name: str
     description: str
 class OptimizeResponse(BaseModel):
-    """Response body for POST /api/v1/optimize."""
     optimized: OptimizedResume
     evidence: EvidenceReport
     match_report: MatchReport
     template: TemplateSummary
-    template_html: str = Field(
-        ...,
-        description="HTML preview of the optimized resume (inline-styled)",
-    )
+    template_html: str
     workflow_status: str
     retry_count: int
-    download_formats: list[str] = Field(
-        default_factory=lambda: ["pdf", "docx"],
-        description="Formats available for GET /api/v1/download/{id}",
-    )
+    download_formats: list[str] = Field(default_factory=lambda: ["pdf", "docx"])
 class ReanalyzeResponse(BaseModel):
-    """Response body for POST /api/v1/optimize/{id}/reanalyze."""
     original_score: int
     optimized_score: int
     score_delta: int
