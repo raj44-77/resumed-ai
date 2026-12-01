@@ -5,8 +5,8 @@ P1-2 changes:
   - Section-by-section instructions (each section has its own rules)
   - Skills must be grouped by category (matches the new dict schema)
   - A pre-return checklist the LLM must verify
-The LLM never invents. It re-orders, re-phrases, and emphasizes what
-is already there.
+NOTE: literal braces in the prompt must be escaped as {{...}} so
+LangChain doesn't treat them as variable placeholders.
 """
 from __future__ import annotations
 from langchain_core.prompts import ChatPromptTemplate
@@ -58,7 +58,7 @@ SKILLS (dict format - IMPORTANT):
   - You may re-order skills WITHIN each category to put JD-relevant ones
     first.
   - You may NOT add a skill that is not in the original resume.
-  - Output format: {"Programming": ["Python", "JavaScript"], "Backend": [...]}
+  - Output format: {{"Programming": ["Python", "JavaScript"], "Backend": [...]}}
 EXPERIENCE:
   - May be re-phrased to use JD terminology.
   - Must preserve all metrics and achievements verbatim.
