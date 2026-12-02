@@ -1,7 +1,5 @@
 """
 structure_resume node.
-Calls the LLM prompt to convert raw resume text into a
-StructuredResume Pydantic object and stores it in state.
 """
 from __future__ import annotations
 from app.prompts.structure_resume import structure_resume
@@ -13,8 +11,9 @@ async def structure_resume_node(state: ResumedAIState) -> ResumedAIState:
             "status": "failed",
             "error": "structure_resume: raw_resume_text is empty",
         }
+    links = state.get("links") or []
     try:
-        structured = await structure_resume(text)
+        structured = await structure_resume(text, links=links)
     except Exception as exc:
         return {
             "status": "failed",

@@ -63,9 +63,9 @@ def _fabricated_evidence() -> EvidenceReport:
         claims=[ClaimCheck(claim="Kubernetes", field_path="skills", status="unsupported")],
     )
 def _patch_all(monkeypatch, optimize_fn, validate_fn):
-    async def fake_structure(_text):
+    async def fake_structure(_text, **_kwargs):
         return _structured_resume()
-    async def fake_analyze_jd(_text):
+    async def fake_analyze_jd(_text, **_kwargs):
         return _jd()
     import app.workflows.nodes.structure_resume as sr
     import app.workflows.nodes.analyze_jd as aj
@@ -82,6 +82,7 @@ def _base_state():
     return {
         "raw_resume_text": RESUME_TEXT,
         "raw_jd_text": JD_TEXT,
+        "links": [],
         "max_retries": 2,
         "retry_count": 0,
     }
